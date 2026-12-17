@@ -11,7 +11,7 @@ public class Ai {
     static final String OLLAMA_URL = System.getenv().getOrDefault("OLLAMA_URL", "http://127.0.0.1:11434/api/chat");
     static final String OLLAMA_MODEL = System.getenv().getOrDefault("OLLAMA_MODEL", "llama3.2:latest");
     static final String GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
-    static final String[] GEMINI_MODELS = {"gemini-2.5-flash", "gemini-2.0-flash"};
+    static final String[] GEMINI_MODELS = {"gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"};
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static final Map<String, List<String>> SESSIONS = new ConcurrentHashMap<>();
 
@@ -71,6 +71,7 @@ public class Ai {
                     .header("Content-Type", "application/json; charset=utf-8").timeout(Duration.ofSeconds(45))
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build();
                 HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                System.err.println("Gemini [" + model + "] status=" + r.statusCode());
                 if (r.statusCode() >= 200 && r.statusCode() < 300) {
                     Matcher m = Pattern.compile("\"text\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"", Pattern.DOTALL).matcher(r.body());
                     if (m.find()) return unesc(m.group(1));
